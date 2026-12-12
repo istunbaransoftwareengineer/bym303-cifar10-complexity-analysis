@@ -1,0 +1,65 @@
+[codecarbon INFO @ 21:41:35] offline tracker init
+[codecarbon WARNING @ 21:41:35] Multiple instances of codecarbon are allowed to run at the same time.
+C:\Users\baran\AppData\Local\Claude-Data\anthropicpbc.claude_fnn82j28hfe8t\scratch-workspaces\e990318b-1805-4c00-b478-d85b65c2cc6c\065ac6a9-19ab-4eb4-a509-2829fcdf664b\scratch-2026-11-23-d85e14\project\src\measure.py:186: FutureWarning: The save_to_* parameters are deprecated and will be removed in a future version. Use output_methods=[OutputMethod.CSV, ...] instead.
+  tracker = OfflineEmissionsTracker(
+Warm-up (cuDNN autotuning for every model x batch size) ...
+Batch sweep: 75 runs to do
+[sweep  1/75] MLP          B=  32 seed=0 t/epoch=  7.04s E/epoch=    131J VRAM=    44MB |   0.6 min
+[sweep  2/75] MLP          B=  64 seed=0 t/epoch=  2.73s E/epoch=     67J VRAM=    45MB |   0.9 min
+[sweep  3/75] MLP          B= 128 seed=0 t/epoch=  1.38s E/epoch=     41J VRAM=    46MB |   1.2 min
+[sweep  4/75] MLP          B= 256 seed=0 t/epoch=  0.71s E/epoch=     27J VRAM=    60MB |   1.3 min
+[sweep  5/75] MLP          B= 512 seed=0 t/epoch=  0.40s E/epoch=     18J VRAM=    90MB |   1.4 min
+[sweep  6/75] SmallCNN     B=  32 seed=0 t/epoch=  5.20s E/epoch=     84J VRAM=    14MB |   1.9 min
+[sweep  7/75] SmallCNN     B=  64 seed=0 t/epoch=  2.32s E/epoch=     61J VRAM=    22MB |   2.1 min
+[sweep  8/75] SmallCNN     B= 128 seed=0 t/epoch=  1.38s E/epoch=     60J VRAM=    39MB |   2.5 min
+[sweep  9/75] SmallCNN     B= 256 seed=0 t/epoch=  0.72s E/epoch=     42J VRAM=    75MB |   2.6 min
+[sweep 10/75] SmallCNN     B= 512 seed=0 t/epoch=  0.73s E/epoch=     48J VRAM=   143MB |   2.7 min
+[sweep 11/75] MediumCNN    B=  32 seed=0 t/epoch= 14.36s E/epoch=    421J VRAM=    50MB |   4.0 min
+[sweep 12/75] MediumCNN    B=  64 seed=0 t/epoch=  6.33s E/epoch=    362J VRAM=    89MB |   4.5 min
+[sweep 13/75] MediumCNN    B= 128 seed=0 t/epoch=  4.30s E/epoch=    301J VRAM=   163MB |   5.1 min
+[sweep 14/75] MediumCNN    B= 256 seed=0 t/epoch=  3.81s E/epoch=    277J VRAM=   317MB |   5.5 min
+[sweep 15/75] MediumCNN    B= 512 seed=0 t/epoch=  3.87s E/epoch=    285J VRAM=   626MB |   5.9 min
+[sweep 16/75] MobileNetV2  B=  32 seed=0 t/epoch= 65.24s E/epoch=   1429J VRAM=   331MB |  11.5 min
+[sweep 17/75] MobileNetV2  B=  64 seed=0 t/epoch= 39.37s E/epoch=   1304J VRAM=   635MB |  14.9 min
+[sweep 18/75] MobileNetV2  B= 128 seed=0 t/epoch= 20.92s E/epoch=   1404J VRAM=  1244MB |  17.1 min
+[sweep 19/75] MobileNetV2  B= 256 seed=0 t/epoch= 14.42s E/epoch=   1067J VRAM=  2460MB |  18.3 min
+[sweep 20/75] MobileNetV2  B= 512 seed=0 t/epoch= 14.99s E/epoch=   1101J VRAM=  4900MB |  19.7 min
+[sweep 21/75] ResNet18     B=  32 seed=0 t/epoch= 35.59s E/epoch=   1838J VRAM=   188MB |  22.7 min
+[sweep 22/75] ResNet18     B=  64 seed=0 t/epoch= 16.48s E/epoch=   1064J VRAM=   262MB |  24.1 min
+[sweep 23/75] ResNet18     B= 128 seed=0 t/epoch= 12.27s E/epoch=    813J VRAM=   410MB |  25.4 min
+[sweep 24/75] ResNet18     B= 256 seed=0 t/epoch= 12.15s E/epoch=    821J VRAM=   698MB |  26.5 min
+[sweep 25/75] ResNet18     B= 512 seed=0 t/epoch= 12.07s E/epoch=    835J VRAM=  1285MB |  27.5 min
+[sweep 26/75] MLP          B=  32 seed=1 t/epoch=  8.14s E/epoch=    127J VRAM=    44MB |  28.3 min
+[sweep 27/75] MLP          B=  64 seed=1 t/epoch=  3.87s E/epoch=     71J VRAM=    45MB |  28.7 min
+[sweep 28/75] MLP          B= 128 seed=1 t/epoch=  1.89s E/epoch=     38J VRAM=    46MB |  29.0 min
+[sweep 29/75] MLP          B= 256 seed=1 t/epoch=  0.99s E/epoch=     23J VRAM=    60MB |  29.2 min
+[sweep 30/75] MLP          B= 512 seed=1 t/epoch=  0.49s E/epoch=     22J VRAM=    90MB |  29.3 min
+[sweep 31/75] SmallCNN     B=  32 seed=1 t/epoch=  7.01s E/epoch=     90J VRAM=    14MB |  29.9 min
+[sweep 32/75] SmallCNN     B=  64 seed=1 t/epoch=  4.19s E/epoch=     77J VRAM=    22MB |  30.3 min
+[sweep 33/75] SmallCNN     B= 128 seed=1 t/epoch=  2.26s E/epoch=     60J VRAM=    39MB |  30.7 min
+[sweep 34/75] SmallCNN     B= 256 seed=1 t/epoch=  1.23s E/epoch=     56J VRAM=    75MB |  30.9 min
+Traceback (most recent call last):
+  File "C:\Users\baran\AppData\Local\Claude-Data\anthropicpbc.claude_fnn82j28hfe8t\scratch-workspaces\e990318b-1805-4c00-b478-d85b65c2cc6c\065ac6a9-19ab-4eb4-a509-2829fcdf664b\scratch-2026-11-23-d85e14\project\src\run_extensions.py", line 287, in <module>
+    main()
+  File "C:\Users\baran\AppData\Local\Claude-Data\anthropicpbc.claude_fnn82j28hfe8t\scratch-workspaces\e990318b-1805-4c00-b478-d85b65c2cc6c\065ac6a9-19ab-4eb4-a509-2829fcdf664b\scratch-2026-11-23-d85e14\project\src\run_extensions.py", line 251, in main
+    row, model = batch_sweep_run(cfg, data, gpu, tracker, m, b, s)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\baran\AppData\Local\Claude-Data\anthropicpbc.claude_fnn82j28hfe8t\scratch-workspaces\e990318b-1805-4c00-b478-d85b65c2cc6c\065ac6a9-19ab-4eb4-a509-2829fcdf664b\scratch-2026-11-23-d85e14\project\src\run_extensions.py", line 130, in batch_sweep_run
+    acc = classification_metrics(predict(model, data["x_test"], 1000), data["y_test"])["accuracy"]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\baran\AppData\Local\Claude-Data\anthropicpbc.claude_fnn82j28hfe8t\scratch-workspaces\e990318b-1805-4c00-b478-d85b65c2cc6c\065ac6a9-19ab-4eb4-a509-2829fcdf664b\scratch-2026-11-23-d85e14\project\src\run_experiments.py", line 94, in classification_metrics
+    "roc_auc_macro": roc_auc_score(yt, prob, multi_class="ovr", average="macro"),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\baran\.venvs\bym303\Lib\site-packages\sklearn\utils\_param_validation.py", line 218, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\baran\.venvs\bym303\Lib\site-packages\sklearn\metrics\_ranking.py", line 710, in roc_auc_score
+    y_score = check_array(y_score, ensure_2d=False)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\baran\.venvs\bym303\Lib\site-packages\sklearn\utils\validation.py", line 1090, in check_array
+    _assert_all_finite(
+  File "C:\Users\baran\.venvs\bym303\Lib\site-packages\sklearn\utils\validation.py", line 137, in _assert_all_finite
+    _assert_all_finite_element_wise(
+  File "C:\Users\baran\.venvs\bym303\Lib\site-packages\sklearn\utils\validation.py", line 186, in _assert_all_finite_element_wise
+    raise ValueError(msg_err)
+ValueError: Input contains NaN.

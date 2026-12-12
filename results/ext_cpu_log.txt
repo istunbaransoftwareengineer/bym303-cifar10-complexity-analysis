@@ -1,0 +1,22 @@
+[codecarbon INFO @ 23:26:25] offline tracker init
+[codecarbon WARNING @ 23:26:25] Multiple instances of codecarbon are allowed to run at the same time.
+C:\Users\baran\AppData\Local\Claude-Data\anthropicpbc.claude_fnn82j28hfe8t\scratch-workspaces\e990318b-1805-4c00-b478-d85b65c2cc6c\065ac6a9-19ab-4eb4-a509-2829fcdf664b\scratch-2026-11-23-d85e14\project\src\measure.py:186: FutureWarning: The save_to_* parameters are deprecated and will be removed in a future version. Use output_methods=[OutputMethod.CSV, ...] instead.
+  tracker = OfflineEmissionsTracker(
+WARNING:root:Axis 1 is out-of-range for weight 'features.1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'features.4.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'features.7.weight' with rank 1
+MLP          PyTorch FP32       acc=0.5936   0.033 ms/img  lat=  0.61 ms  size= 14.55 MB
+MLP          ONNX Runtime FP32  acc=0.5936   0.024 ms/img  lat=  0.18 ms  size= 14.55 MB
+MLP          ONNX Runtime INT8  acc=0.5938   0.011 ms/img  lat=  0.11 ms  size=  3.69 MB
+SmallCNN     PyTorch FP32       acc=0.8072   0.128 ms/img  lat=  0.63 ms  size=  2.08 MB
+SmallCNN     ONNX Runtime FP32  acc=0.8072   0.037 ms/img  lat=  0.11 ms  size=  2.08 MB
+SmallCNN     ONNX Runtime INT8  acc=0.8079   0.047 ms/img  lat=  0.09 ms  size=  0.53 MB
+MediumCNN    PyTorch FP32       acc=0.9068   1.232 ms/img  lat=  3.85 ms  size=  4.40 MB
+MediumCNN    ONNX Runtime FP32  acc=0.9068   1.189 ms/img  lat=  7.81 ms  size=  4.38 MB
+MediumCNN    ONNX Runtime INT8  acc=0.9066   0.208 ms/img  lat=  0.38 ms  size=  1.12 MB
+MobileNetV2  PyTorch FP32       acc=0.9055   6.506 ms/img  lat= 60.48 ms  size=  9.00 MB
+MobileNetV2  ONNX Runtime FP32  acc=0.9055   1.183 ms/img  lat=  1.11 ms  size=  8.73 MB
+MobileNetV2  ONNX Runtime INT8  acc=0.9055   0.374 ms/img  lat=  1.01 ms  size=  2.55 MB
+ResNet18     PyTorch FP32       acc=0.9243   4.010 ms/img  lat= 12.36 ms  size= 42.70 MB
+ResNet18     ONNX Runtime FP32  acc=0.9243   2.107 ms/img  lat=  4.31 ms  size= 42.62 MB
+ResNet18     ONNX Runtime INT8  acc=0.9234   0.949 ms/img  lat=  2.67 ms  size= 10.77 MB

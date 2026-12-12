@@ -1,0 +1,14 @@
+# Main protocol of the paper: 5 models x 4 data sizes x 5 seeds = 100 runs (~1.5 h on an RTX 4060 Laptop)
+models: [MLP, SmallCNN, MediumCNN, MobileNetV2, ResNet18]
+fractions: [0.1, 0.25, 0.5, 1.0]
+seeds: [0, 1, 2, 3, 4]
+epochs: 15
+batch_size: 128
+lr: 0.1
+infer_batch: 1000
+min_infer_seconds: 3.0
+latency_samples: 300
+cpu_infer: true
+cpu_infer_samples: 2000
+cpu_infer_batch: 250
+pause: 5.0

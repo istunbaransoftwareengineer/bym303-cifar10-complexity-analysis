@@ -10,3 +10,6 @@ scikit-learn
 psutil
 nvidia-ml-py
 codecarbon==3.3.3
+pyyaml
+onnx
+onnxruntime

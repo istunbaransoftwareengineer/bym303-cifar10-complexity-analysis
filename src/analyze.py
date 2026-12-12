@@ -43,7 +43,8 @@ COLORS = {"MLP": "#2a78d6", "SmallCNN": "#eb6834", "MediumCNN": "#1baf7a",
           "MobileNetV2": "#eda100", "ResNet18": "#e87ba4"}
 MARKERS = {"MLP": "o", "SmallCNN": "s", "MediumCNN": "^", "MobileNetV2": "D", "ResNet18": "v"}
 INK, INK2, MUTED, GRID = "#0b0b0b", "#52514e", "#898781", "#e1e0d9"
-TICK = {"MLP": "MLP", "SmallCNN": "Small\nCNN", "MediumCNN": "Medium\nCNN", "MobileNetV2": "Mobile\nNetV2", "ResNet18": "ResNet\n18"}
+TICK = {"MLP": "MLP", "SmallCNN": "Small\nCNN", "MediumCNN": "Medium\nCNN",
+        "MobileNetV2": "Mobile\nNetV2", "ResNet18": "ResNet\n18"}
 ERR = dict(ecolor="#52514e", elinewidth=0.8, capsize=2)
 
 plt.rcParams.update({
@@ -61,7 +62,7 @@ COL_W = 3.45  # IEEE single column width in inches
 def save(fig, name):
     for ext in ("pdf", "png"):
         p = os.path.join(FIG, f"{name}.{ext}")
-        fig.savefig(p)
+        fig.savefig(p, metadata={"CreationDate": None} if ext == "pdf" else None)  # reproducible files
         if ext == "pdf":
             shutil.copy(p, os.path.join(PAPER, "figures", f"{name}.pdf"))
     plt.close(fig)
@@ -383,13 +384,15 @@ def latex_tables(summ, comp, fits_t, fits_e, theo_mem, info):
     # Table: main results at full data
     has_cc = "train_total_energy_kj_mean" in full
     lines = [r"\begin{tabular}{lccccc}", r"\toprule",
-             r"Model & Acc. (\%) & F1 (\%) & $T_{train}$ (s) & $E^{GPU}_{train}$ (kJ) & " +
-             (r"$E^{tot}_{train}$ (kJ)" if has_cc else r"$P_{avg}$ (W)") + r" \\", r"\midrule"]
+             r"Model & Acc. (\%) $\uparrow$ & F1 (\%) $\uparrow$ & $T_{train}$ (s) $\downarrow$ & "
+             r"$E^{GPU}_{train}$ (kJ) $\downarrow$ & " +
+             (r"$E^{tot}_{train}$ (kJ) $\downarrow$" if has_cc else r"$P_{avg}$ (W)") + r" \\", r"\midrule"]
     for m in ms:
         r = full.loc[m]
         last = pm(r.train_total_energy_kj_mean, r.train_total_energy_kj_std) if has_cc else \
             pm(r.train_gpu_power_avg_w_mean, r.train_gpu_power_avg_w_std, "{:.1f}")
-        lines.append(f"{m} & {pm(r.accuracy_mean*100, r.accuracy_std*100)} & {pm(r.f1_macro_mean*100, r.f1_macro_std*100)} & "
+        lines.append(f"{m} & {pm(r.accuracy_mean*100, r.accuracy_std*100)} & "
+                     f"{pm(r.f1_macro_mean*100, r.f1_macro_std*100)} & "
                      f"{pm(r.train_time_s_mean, r.train_time_s_std, '{:.1f}')} & "
                      f"{pm(r.train_gpu_energy_kj_mean, r.train_gpu_energy_kj_std)} & {last} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
@@ -397,7 +400,8 @@ def latex_tables(summ, comp, fits_t, fits_e, theo_mem, info):
 
     # Table: memory + inference
     lines = [r"\begin{tabular}{lccccc}", r"\toprule",
-             r"Model & VRAM$_{tr}$ (MB) & RAM$_{tr}$ (MB) & $T_{inf}$ (ms) & $E_{inf}$ (J) & Lat.$_{B=1}$ (ms) \\",
+             r"Model & VRAM$_{tr}$ (MB) $\downarrow$ & RAM$_{tr}$ (MB) $\downarrow$ & $T_{inf}$ (ms) $\downarrow$ & "
+             r"$E_{inf}$ (J) $\downarrow$ & Lat.$_{B=1}$ (ms) $\downarrow$ \\",
              r"\midrule"]
     for m in ms:
         r = full.loc[m]

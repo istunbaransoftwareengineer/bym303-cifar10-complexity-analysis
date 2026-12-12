@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "Time, Memory, Energy and Accuracy: An Empirical Complexity Analysis of Five Deep Learning Architectures on CIFAR-10"
+type: software
+version: 1.1.0
+date-released: 2026-12-18
+license: MIT
+repository-code: "https://github.com/istunbaransoftwareengineer/bym303-cifar10-complexity-analysis"
+authors:
+  - given-names: Baran Kemal
+    family-names: Kılıç
+    affiliation: Istanbul Health and Technology University
+  - given-names: İrem Serra
+    family-names: Onmaz
+    affiliation: Istanbul Health and Technology University
+  - given-names: Nihat
+    family-names: Güney
+    affiliation: Istanbul Health and Technology University
+  - given-names: Süleyman Canberk
+    family-names: Eğriboz
+    affiliation: Istanbul Health and Technology University
+keywords: [deep learning, energy efficiency, green AI, computational complexity, CIFAR-10, benchmarking]

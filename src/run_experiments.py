@@ -12,8 +12,8 @@ configurations are skipped when it is restarted.
 
 Usage
 -----
-    python src/run_experiments.py                 # full protocol (5 seeds x 4 fractions x 5 models)
-    python src/run_experiments.py --quick         # 1-epoch smoke test
+    python src/run_experiments.py --config configs/main.yaml   # full protocol (5 seeds x 4 fractions x 5 models)
+    python src/run_experiments.py --config configs/quick.yaml  # 1-epoch smoke test
 """
 import argparse
 import csv
@@ -33,6 +33,7 @@ from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_sc
 
 sys.path.insert(0, os.path.dirname(__file__))
 from complexity import profile_model  # noqa: E402
+from config import parse_with_config  # noqa: E402
 from data import augment, load_cifar10, normalize, stratified_subset  # noqa: E402
 from measure import GPU, Phase, idle_power_baseline, make_tracker  # noqa: E402
 from models import MODEL_REGISTRY, build_model  # noqa: E402
@@ -142,7 +143,7 @@ def run_one(cfg, data, gpu, tracker, model_name, fraction, seed):
                 sched.step()
                 loss_sum += loss.detach() * bi.numel()
             epoch_losses.append(loss_sum)
-    epoch_losses = [round(float(l) / n, 4) for l in epoch_losses]
+    epoch_losses = [round(float(v) / n, 4) for v in epoch_losses]
     tr = ph_train.result
 
     # --------------------------- GPU INFERENCE ---------------------------- #
@@ -212,7 +213,8 @@ def run_one(cfg, data, gpu, tracker, model_name, fraction, seed):
         })
         del model_cpu
     else:  # keep a fixed CSV schema
-        for k in ("cpu_infer_time_s", "cpu_infer_ms_per_img", "cpu_infer_peak_ram_mb", "cpu_infer_ram_delta_mb", "cpu_infer_util_avg",
+        for k in ("cpu_infer_time_s", "cpu_infer_ms_per_img", "cpu_infer_peak_ram_mb", "cpu_infer_ram_delta_mb",
+                  "cpu_infer_util_avg",
                   "cpu_infer_cc_cpu_energy_j", "cpu_infer_cc_total_energy_j"):
             row[k] = float("nan")
     del model, opt
@@ -238,7 +240,7 @@ def main():
     ap.add_argument("--pause", type=float, default=5.0, help="cool-down seconds between runs")
     ap.add_argument("--out", default=os.path.join(ROOT, "results"))
     ap.add_argument("--quick", action="store_true", help="smoke test: 1 epoch, 1 seed, 2 fractions")
-    cfg = ap.parse_args()
+    cfg = parse_with_config(ap)
     if cfg.quick:
         cfg.epochs, cfg.seeds, cfg.fractions = 1, [0], [0.1, 1.0]
         cfg.out = os.path.join(ROOT, "results_quick")

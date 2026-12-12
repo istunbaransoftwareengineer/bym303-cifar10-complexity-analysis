@@ -54,8 +54,16 @@ Baran: Isı haritasında koyu renk, o sütundaki en yüksek değere yakın demek
 
 ## Slayt 14
 
-Nihat ve Süleyman: Sonuç olarak teorik Big-O analizi tek bir modelin ölçeklenmesini çok iyi açıklıyor; ama farklı mimarileri karşılaştırırken sabit çarpanlar ve donanım verimliliği belirleyici oluyor. Bu da Akpınar vd.’nin sıralama algoritmalarında gördüğü “uygulama tercihleri önemlidir” bulgusuyla uyumlu.
+Nihat: Teorideki bellek formülünün B·A terimini doğrudan test ettik: batch boyutunu 32’den 512’ye çıkarıp VRAM’i ölçtük. VRAM doğrusal arttı ve eğim, yani bir görüntünün bellek maliyeti, teorideki aktivasyon terimiyle r = 0,98 uyumlu. MLP istisna; onun aktivasyonları çok küçük, belleği giriş görüntüsünün kopyaları belirliyor. Büyük batch, küçük modellerdeki sabit adım maliyetini eritiyor.
 
 ## Slayt 15
+
+Süleyman ve İrem: Solda her epoch sonunda ölçülen doğruluk var. %90 hedefi yeterliyse MediumCNN ResNet-18’den 2,9 kat az enerjiyle oraya ulaşıyor. Sağda CPU dağıtımı: modelleri ONNX’e çevirip INT8’e quantize ettik; doğruluk neredeyse değişmeden 2,7–17 kat hızlandı. Eğitimde yavaş olan MobileNetV2, doğru çalışma ortamında CPU’da ResNet-18’den 2,5 kat hızlı.
+
+## Slayt 16
+
+Nihat ve Süleyman: Sonuç olarak teorik Big-O analizi tek bir modelin ölçeklenmesini çok iyi açıklıyor; ama farklı mimarileri karşılaştırırken sabit çarpanlar ve donanım verimliliği belirleyici oluyor. Bu da Akpınar vd.’nin sıralama algoritmalarında gördüğü “uygulama tercihleri önemlidir” bulgusuyla uyumlu.
+
+## Slayt 17
 
 Görev dağılımı öneridir; grup kendi çalışmasına göre güncelleyebilir. Soru-cevap için INCELEME_REHBERI.md dosyasındaki hazır cevaplara bakın.

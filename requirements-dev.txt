@@ -1,0 +1,11 @@
+# Dependencies for the unit tests (CI runs them on CPU, no GPU or dataset needed)
+numpy
+pandas
+scipy
+matplotlib
+scikit-learn
+psutil
+nvidia-ml-py
+pyyaml
+pytest
+ruff

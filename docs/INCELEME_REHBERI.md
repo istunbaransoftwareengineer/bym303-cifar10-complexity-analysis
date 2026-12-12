@@ -45,19 +45,29 @@ Föydeki tüm zorunlu maddeler karşılanıyor:
 
 ```
 project/
-├── README.md                  İngilizce repo açıklaması (hocaya / GitHub'a)
-├── INCELEME_REHBERI.md        Bu dosya
-├── requirements.txt           Kütüphane listesi
+├── README.md                  İngilizce vitrin sayfası (GitHub'da ilk görünen)
+├── LICENSE, CITATION.cff      MIT lisansı ve atıf bilgisi
+├── requirements.txt           Kütüphane listesi (requirements-dev.txt: testler için)
+├── pyproject.toml             pytest ve ruff (kod stili) ayarları
+├── .github/workflows/tests.yml  Her push'ta testleri otomatik çalıştıran GitHub Actions
+├── configs/                   Deney ayarları (main.yaml, quick.yaml, extensions.yaml)
+├── docs/INCELEME_REHBERI.md   Bu dosya
+├── tests/                     pytest birim testleri (GPU ve veri seti gerekmez)
 ├── src/
 │   ├── models.py              5 modelin mimarisi (PyTorch)
 │   ├── complexity.py          Teorik P, MACs, aktivasyon hesabı (forward hook ile)
 │   ├── data.py                CIFAR-10 yükleme, stratified alt küme, GPU'da augmentation
 │   ├── measure.py             Zaman, RAM, VRAM, NVML enerji, CodeCarbon ölçüm sınıfları
+│   ├── config.py              YAML ayar dosyalarını okur
 │   ├── run_experiments.py     ANA DENEY: 100 koşuyu çalıştırır, results/raw_runs.csv yazar
 │   ├── analyze.py             İstatistik, eğim (b) hesapları, grafikler, LaTeX tabloları
-│   └── bench_precision_layout.py   fp16/bf16 ve bellek düzeni hız testi (ek deney)
+│   ├── run_extensions.py      EK DENEYLER: batch taraması, inference batch, doğruluk eğrileri
+│   ├── cpu_deploy_bench.py    EK DENEY: CPU'da PyTorch vs ONNX Runtime vs INT8
+│   ├── analyze_extensions.py  Ek deneylerin grafik/tablo/sayıları
+│   └── bench_precision_layout.py   fp16/bf16 ve bellek düzeni hız testi
 ├── results/
 │   ├── raw_runs.csv           ⭐ HAM VERİ: her satır bir eğitim (100 satır)
+│   ├── ext_*.csv              Ek deneylerin ham verisi ve özetleri
 │   ├── summary_by_model_fraction.csv   model × veri boyutu için ortalama ve std
 │   ├── scaling_exponents.csv  T = c·n^b eğimleri (b) ve %95 güven aralıkları
 │   ├── model_complexity.csv   teorik parametre / MACs / aktivasyon
@@ -94,6 +104,10 @@ project/
 | `fig7_inference.png` | GPU vs CPU, batch vs tekil | Küçük modeller CPU'da da yeterince hızlı |
 | `fig8_time_vs_flops.png` | Teorik FLOP vs ölçülen süre | FLOP model içinde açıklıyor, modeller arası açıklamıyor |
 | `fig9_profile_heatmap.png` | Tüm boyutların özeti | Sunum için tek bakışta karşılaştırma |
+| `fig10_batch_sweep.png` | **Ek deney:** VRAM, throughput, enerji vs batch boyutu | Bir görüntünün bellek maliyeti teorideki 2A ile uyumlu (r = 0,98) |
+| `fig11_energy_to_accuracy.png` | **Ek deney:** her epoch sonunda doğruluk vs harcanan enerji | %90'a MediumCNN 3,9 kJ, ResNet-18 11,1 kJ ile ulaşıyor |
+| `fig12_cpu_deployment.png` | **Ek deney:** CPU'da PyTorch vs ONNX Runtime vs INT8 | INT8 2,7–17 kat hızlı, doğruluk kaybı ≤ 0,1 puan |
+| `fig13_inference_batch.png` | **Ek deney:** inference batch boyutu vs görüntü başına enerji | Toplu tahmin enerjiyi 29–333 kat düşürüyor |
 
 ### Adım 2 — Ham veriye bakın (10 dk)
 `results/raw_runs.csv` dosyasını **Excel** ile açın (Veri → Metinden/CSV'den).
@@ -109,36 +123,41 @@ Hoca "kullandığınız algoritmanın çalışma prensibini ve teorik maliyetini
 | İrem | `models.py` | 5 mimarinin yapısı: conv, depthwise conv, residual bağlantı, BatchNorm |
 | Nihat | `complexity.py` + Makale Bölüm III | MAC formülleri, O(E·n·F) eğitim, bellek = 3·4P + B·A·2 |
 | Süleyman | `analyze.py` + Makale Bölüm V | log-log eğim (b) nasıl bulunur, Pareto cephesi, Welch t-testi |
+| Hepsi | `run_extensions.py`, `cpu_deploy_bench.py` + Makale V-I/J/K | Ek deneylerin ne test ettiği (aşağıdaki S-C bölümü) |
 
 Her dosyanın başında İngilizce açıklama (docstring) var; önce onu okuyun.
 
 ### Adım 4 — Makaleyi okuyun (30 dk)
-Derlenmiş hali hazır: **`BYM 303 Proje Raporu/main.pdf`** (8 sayfa, IEEE formatı). Değişiklik yaparsanız iki yol var:
+Derlenmiş hali hazır: **`paper/BYM 303 Proje Raporu.pdf`** (10 sayfa, IEEE formatı). Değişiklik yaparsanız iki yol var:
 
-- Bu bilgisayarda (Tectonic indirildi):
+- Bu bilgisayarda (Tectonic kurulu):
   ```powershell
   cd paper
-  & "$env:TEMP\claude\0cfb991d0d7b57d0\29a13725-739c-4e99-9d03-e102be338039\scratchpad\tectonic\tectonic.exe" -X compile main.tex
+  & "$env:USERPROFILE\.venvs\bym303\tools\tectonic.exe" -X compile main.tex
+  Copy-Item main.pdf "BYM 303 Proje Raporu.pdf"   # repodaki rapor dosyasını güncelle
   ```
-  (Bu geçici klasör silinirse Tectonic'i https://tectonic-typesetting.github.io adresinden tekrar indirin.)
 - Grupça düzenlemek için **Overleaf** (ücretsiz):
 1. https://www.overleaf.com → Yeni Proje → *Upload Project*
-2. `paper/` klasörünü ZIP'leyip yükleyin (`main.tex`, `refs.bib`, `numbers.tex`, `tables/`, `figures/` birlikte olmalı)
+2. `paper/` klasörünü ZIP'leyip yükleyin (`main.tex`, `refs.bib`, `numbers.tex`, `numbers_ext.tex`, `tables/`, `figures/` birlikte olmalı)
 3. Menüden Compiler = **pdfLaTeX** → *Recompile*. IEEEtran sınıfı Overleaf'te hazır.
 4. Overleaf projesini 4 kişiyle paylaşıp birlikte düzenleyebilirsiniz.
 
-⚠️ Makalede **doldurmanız gereken tek yer**: `main.tex` başındaki `[University Name]` (üniversite adınız)
-ve şablon isterse e-posta adresleri.
+Sunumu değiştirirseniz (`sunum/sunum.html` ve `sunum/konusmaci_notlari.md`), PDF ve PowerPoint'i yeniden üretmek için:
+`& $py sunum\build_sunum.py`
 
 ### Adım 5 — Deneyi kendiniz tekrar çalıştırmak isterseniz
 ```powershell
 # Sanal ortam bu bilgisayarda hazır:
 $py = "$env:USERPROFILE\.venvs\bym303\Scripts\python.exe"
-& $py src\run_experiments.py --quick     # 1 dakikalık test (results_quick/ klasörüne yazar)
-& $py src\analyze.py                     # grafikleri ve tabloları yeniden üretir
+& $py src\run_experiments.py --config configs\quick.yaml   # 1 dakikalık test (results_quick/ klasörüne yazar)
+& $py src\analyze.py                                      # ana deneyin grafik ve tabloları
+& $py src\analyze_extensions.py                           # ek deneylerin grafik ve tabloları
+& $py -m pytest -q                                        # birim testleri (GPU gerekmez)
 ```
 Tam deneyi baştan çalıştırmak için `results/raw_runs.csv`'yi başka yere taşıyıp
-`& $py src\run_experiments.py` çalıştırın (~1,5 saat, laptop prize takılı olmalı).
+`& $py src\run_experiments.py --config configs\main.yaml` çalıştırın (~1,5 saat, laptop prize takılı olmalı).
+Ek deneyler: `src\run_extensions.py --config configs\extensions.yaml` (~1,5–2 saat), ardından
+`src\cpu_deploy_bench.py` (~20 dk, sadece CPU).
 Başka bir bilgisayarda: `README.md` içindeki kurulum adımlarını izleyin.
 
 ---
@@ -178,6 +197,22 @@ C: GPU sıcaklığı, işletim sistemi arka plan işleri ölçümü etkiler. 5 s
 C: Aynı seed → aynı veri alt kümesi tüm modeller için; aynı donanım, aynı optimizer, aynı epoch, aynı batch; model sırası her blokta karıştırıldı (ısınma etkisi tek modele binmesin);
 ölçüm öncesi ısınma koşusu; veri GPU'da tutuldu (veri yükleme gürültüsü yok).
 
+**S: Ek deneylerde ne yaptınız? (makale V-I, V-J, V-K)**
+C: (1) **Batch taraması:** B'yi 32'den 512'ye çıkardık. VRAM doğrusal arttı; eğim, yani bir görüntünün bellek maliyeti, teorideki
+aktivasyon terimi 2A ile r = 0,98 uyumlu. Bu, bellek formülündeki B·A teriminin doğrudan kanıtı. (2) **Hedefe enerji:** her epoch sonunda
+doğruluğu ölçtük; %90 hedefine MediumCNN 3,9 kJ, ResNet-18 11,1 kJ ile ulaşıyor. (3) **CPU dağıtımı:** modelleri ONNX'e çevirip INT8'e
+quantize ettik; CPU'da 2,7–17 kat hızlandı, doğruluk en fazla 0,1 puan değişti.
+
+**S: Ölçüm aracının kendisi ölçümü etkiliyor mu?**
+C: Evet, bunu da ölçtük (makale V-L, madde vi). 50 ms'de bir örnekleme yapan iş parçacığı ve CodeCarbon, GPU'ya iş gönderen Python
+iş parçacığıyla yarışıyor. Kernel başlatma ağırlıklı küçük modellerde bu %11–39 yavaşlama, büyük modellerde %3'ün altında. Modellerin
+sıralaması hiçbir ayarda değişmedi. Bu yüzden MobileNetV2'nin ResNet-18'e göre yavaşlığını 1,2–1,5 kat aralığı olarak veriyoruz.
+
+**S: Test verisini model seçiminde kullandınız mı?**
+C: Hayır. Hiperparametre araması yapmadık; tüm ayarlar baştan sabitlendi ve tüm modellerde aynı. Bu yüzden ayrı bir doğrulama kümesine
+gerek yok, test kümesi sadece raporlama için kullanıldı. Doğruluk eğrisi deneyinde her epoch test doğruluğu kaydedildi ama erken durdurma
+veya model seçimi için kullanılmadı.
+
 **S: Neden bfloat16?**
 C: Ek deneyde (`bench_precision_layout.py`) aynı modelin fp16 + channels_last ile 8 kata kadar yavaş çalıştığını gördük. Her model için en hızlı ayarı (bf16) kullandık.
 Bu da "uygulama tercihleri asimptotik karmaşıklık kadar önemli" bulgusunu destekliyor (Akpınar vd. 2026 makalesiyle uyumlu).
@@ -186,9 +221,31 @@ Bu da "uygulama tercihleri asimptotik karmaşıklık kadar önemli" bulgusunu de
 
 ## 5. Teslim kontrol listesi
 
-- [ ] `main.tex` içindeki `[University Name]` dolduruldu
-- [ ] Overleaf'te derlendi, PDF 4 kişi tarafından okundu
+- [x] Üniversite ve bölüm bilgisi makalede (Istanbul Health and Technology University, Software Engineering)
+- [ ] PDF 4 kişi tarafından okundu
 - [ ] AISCI 2027 sitesinden güncel sayfa sınırı kontrol edildi (https://jadara.edu.jo/aisci2027/index.php)
-- [ ] Kod ZIP'i hazırlandı (`data/` klasörü HARİÇ — 170 MB, gerek yok) veya GitHub'a yüklendi
+- [ ] GitHub release linki gizli sekmede açılıp kontrol edildi; kod ZIP'i hazırlandı (`data/` klasörü HARİÇ)
 - [ ] E-posta: rapor PDF + kod ZIP/Git linki, gövdede 4 kişi "Öğrenci No – Ad Soyad" formatında
 - [ ] Sunum provası yapıldı
+
+---
+
+## 6. Hocanın "Akademik Konferans Bildirisi Yazımı" sunumuna uygunluk
+
+| Hocanın beklentisi (slayt) | Makalede nerede? |
+|---|---|
+| Soru → Yöntem → Kanıt → Yorum (2) | Giriş, Bölüm IV, Bölüm V, Bölüm V-L ve VI |
+| Başlıkta karşılaştırma, görev, boyutlar (7) | Başlık: Time, Memory, Energy and Accuracy … Five DL Architectures on CIFAR-10 |
+| Özet: problem → amaç → yöntem → sayısal sonuç → sonuç (7) | Özet bu sırayla ve ölçülen sayılarla yazıldı |
+| Araştırma sorusu ve 2–3 somut katkı (8) | Giriş: E = P·T sorusu ve katkı listesi |
+| İlgili çalışmaları karşılaştır, farkı göster (9) | Bölüm II, sondaki "Gap" paragrafı; hocanın önerdiği Santos vd. (ISSC 2024) makalesi de kaynaklarda |
+| Teori: değişkenler, varsayımlar, Big-O ≠ süre (10) | Bölüm III ve V-C (FLOP'un süreyi tek başına açıklamadığı) |
+| Veri seti, bölmeler, ön işleme (11) | Bölüm IV-A; ön işleme yalnızca eğitim istatistikleriyle |
+| Adil karşılaştırma, test verisi sona kadar kullanılmaz (12) | Bölüm IV-A/B: hiperparametre araması yok, aynı seed/bölme/donanım |
+| Eğitim ve çıkarım ayrı; araç, kapsam, tahmin mi ölçüm mü (13) | Bölüm IV-C: NVML donanım ölçümü, CodeCarbon tahmini ayrı belirtildi |
+| ≥ 5 tekrar, ısınma, senkronizasyon, boşta güç (14) | 5 seed, ısınma koşusu, `cuda.synchronize()`, boşta güç 16,7 W |
+| Tablo: F1 ↑, süre ↓, birimler (15) | Tablo III ve IV, ↑/↓ işaretli; bellek ayrı tabloda |
+| Ölçeklenme ve ödünleşim grafikleri (16) | Şekil 1–2 (ölçeklenme), Şekil 7 (doğruluk–enerji, Pareto) |
+| Tartışma: tekrar değil yorum, sınırlılıklar (17) | Bölüm V alt başlıkları ve V-L "Threats to validity" |
+| Sonuç araştırma sorusunu yanıtlar (18) | Bölüm VI |
+| Atıflar, DOI'ler, yapay zekâ kullanım kuralları (19) | IEEE atıf biçimi; yapay zekâ kullanımı için dersin kuralını hocaya sorun |

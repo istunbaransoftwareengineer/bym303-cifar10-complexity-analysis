@@ -13,6 +13,7 @@
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
 \input{numbers}
+\input{numbers_ext}
 
 \begin{document}
 
@@ -51,10 +52,14 @@ Training time grows linearly with the data size $n$, as predicted by $\Theta(E\,
 exponents lie between \btSmall{} and \btMlp{} and every 95\% confidence interval contains~1, while peak VRAM is
 independent of $n$. Energy, in contrast, grows slightly \emph{sub}-linearly for some models because the average
 power falls during longer runs. Across models FLOPs are a poor predictor of cost: MobileNetV2 needs $6\times$ fewer
-MACs than ResNet-18 but trains $1.5\times$ slower, uses $3\times$ more VRAM and $1.5\times$ more energy, because its
+MACs than ResNet-18 but trains $1.2$--$1.5\times$ slower, uses $3\times$ more VRAM and $1.5\times$ more energy, because its
 depthwise layers are memory-bound (\tflopsMobile{} vs.\ \tflopsRes{} TFLOP/s) and its memory is dominated by the
 $B\cdot A$ activation term. ResNet-18 reaches the best accuracy (\accRes\%), but a VGG-style CNN reaches \accMedium\%
-with $3.1\times$ less energy, so each extra accuracy point of ResNet-18 costs \kjperpoint\,kJ. We conclude that energy
+with $3.1\times$ less energy, so each extra accuracy point of ResNet-18 costs \kjperpoint\,kJ. Three extension
+experiments confirm these mechanisms: the measured memory cost of one extra image in a batch tracks the analytical
+activation term ($r=\slopecorr$), MediumCNN reaches 90\% test accuracy with $2.9\times$ less energy than ResNet-18,
+and ONNX Runtime INT8 quantisation speeds up CPU inference by $2.7$--$17\times$ with at most 0.1 points of accuracy
+loss. We conclude that energy
 must be reported as a separate dimension and that arithmetic intensity, depth and fixed per-step overheads, not only
 the asymptotic operation count, govern the practical complexity of a network.
 \end{abstract}
@@ -91,7 +96,10 @@ empirical validation through log--log scaling exponents with confidence interval
 \item evidence that operation count explains scaling \emph{within} a model but not \emph{across} models,
 and that peak training memory is governed by activations rather than parameters;
 \item a performance--cost trade-off analysis including a Pareto front, the marginal energy price of accuracy,
-and GPU versus CPU inference.
+and GPU versus CPU inference;
+\item three extension experiments---a batch-size sweep that tests the memory model directly, time- and
+energy-to-accuracy curves, and CPU deployment with ONNX Runtime FP32/INT8---together with a quantified estimate of
+the measurement overhead itself.
 \end{itemize}
 
 % ============================================================================
@@ -106,6 +114,9 @@ that solve the same task. Our study transfers this ``energy as a complexity dime
 laboratory data with Intel Power Gadget and showed that the most accurate models are not the most energy-efficient.
 Ko{\c{c}} and {\c{C}}etinta{\c{s}}~\cite{koc2025berturk} evaluated three Turkish BERT variants and reported that
 the smallest (DistilBERTurk) has the lowest memory, latency and estimated CO$_2$ while the largest is most accurate.
+Santos \emph{et al.}~\cite{santos2024greenml} compared six classical and neural models on three binary
+classification data sets with CodeCarbon and found the most accurate model (random forest) and the most
+energy-efficient one (logistic regression) to differ, a trade-off they assessed with a Friedman test.
 Iyer \emph{et al.}~\cite{iyer2026greenai} profiled pruning and quantisation over nine networks and observed that
 compression may even \emph{increase} runtime memory, i.e.\ memory must be treated as an independent constraint.
 Strubell \emph{et al.}~\cite{strubell2019energy}, Lacoste \emph{et al.}~\cite{lacoste2019quantifying} and
@@ -120,7 +131,9 @@ operation count, memory and inference time of ImageNet models are only loosely c
 
 \textbf{Gap.} Most studies report a single run, a single data size or only inference. We contribute repeated
 measurements (mean$\pm$std over five seeds), four data sizes for empirical scaling exponents, separate training and
-inference phases, and an explicit comparison with the analytical complexity of each architecture.
+inference phases, a hardware energy counter in addition to software estimates such as CodeCarbon (the only
+energy source in~\cite{santos2024greenml}), and an explicit comparison with the analytical complexity of each
+architecture.
 
 % ============================================================================
 \section{Theoretical Background and Complexity Analysis}
@@ -201,7 +214,10 @@ horse, ship, truck). To study scaling we draw \emph{stratified} subsets with fra
 $\{0.1, 0.25, 0.5, 1.0\}$, i.e.\ $n\in\{5\,000, 12\,500, 25\,000, 50\,000\}$, with 10\% per class. The subset is
 determined by the seed, so for a given seed every model sees exactly the same images. All models are evaluated on the
 full 10\,000-image test set. Inputs are normalised with the per-channel training mean and standard deviation; training
-uses random crop (padding 4) and horizontal flip.
+uses random crop (padding 4) and horizontal flip. No hyper-parameter search is performed: all hyper-parameters are
+fixed in advance and shared by every model, so no validation split is needed and the test set is used only for
+reporting. In the accuracy-curve experiment (Sec.~\ref{sec:ext-acc}) the test accuracy is recorded after every epoch
+for analysis, but never used for model selection or early stopping.
 
 \subsection{Training protocol}
 All five models share the same protocol: 15 epochs, batch size $B=128$, SGD with Nesterov momentum 0.9,
@@ -319,6 +335,7 @@ limited state of the laptop GPU. This is a first piece of evidence for H4.
 \end{table}
 
 \subsection{Theory versus measurement across models (H2, H4)}
+\label{sec:flops}
 Fig.~\ref{fig:flops} plots measured training time against the theoretical work $6FnE$ (FLOPs). Within each model the
 points lie on a straight line, but the lines are shifted: the same number of FLOPs costs very different times for
 different architectures. Over the five models the rank correlation between $F$ and training time is only
@@ -454,7 +471,107 @@ bfloat16 with channels-last made them $\approx$12\,s and $\approx$11\,s. All rep
 channels-last). This mirrors the observation of~\cite{akpinar2026dc} that implementation choices can outweigh
 asymptotic differences, and is a reminder that constant factors are part of practical complexity.
 
+\subsection{Extension I: batch size and the memory model}
+\label{sec:ext-batch}
+To test the $B\cdot A$ term of \eqref{eq:mem} directly, every model was trained for 5 epochs at $n=50$k with
+$B\in\{32,64,128,256,512\}$ (3 seeds; learning rate scaled by $\sqrt{B/128}$~\cite{goyal2017accurate}).
+Peak VRAM is linear in $B$ for every model (Fig.~\ref{fig:batch}a; $R^2\geq0.9998$ for the four CNNs). The fitted
+slope $s$---the memory that one additional image in the batch costs---closely follows the analytical activation term
+$2A$ (Table~\ref{tab:batch}; Pearson $r=\slopecorr$): MediumCNN \slopeMedium{} vs.\ \slopetheoMedium{} MB/img,
+ResNet-18 \slopeRes{} vs.\ \slopetheoRes, SmallCNN \slopeSmall{} vs.\ \slopetheoSmall. MobileNetV2 is under-estimated
+(\slopeMobile{} vs.\ \slopetheoMobile{} MB/img) because the BatchNorm and ReLU6 inputs of its wide expansion layers are
+stored in addition to the layer outputs, ResNet-18 and MediumCNN are slightly over-estimated because their in-place
+ReLUs share storage. The MLP is the exception (\slopeMlp{} vs.\ \slopetheoMlp): its activations are tiny, so its
+per-image cost is dominated by the input pipeline (the uint8 image, its normalised float copy and the augmentation
+buffers, $\approx$0.03\,MB each). At $B=512$ MobileNetV2 needs \vrambmaxMobile\,MB, $3.8\times$ ResNet-18
+(\vrambmaxRes\,MB); with $s=\slopeMobile$\,MB/img it would exhaust the 8\,GB GPU at $B\approx850$.
+
+Fig.~\ref{fig:batch}b shows that throughput grows with $B$ until the GPU saturates. The launch-bound MLP and SmallCNN
+gain $\thrgainMlp\times$ and $\thrgainSmall\times$ from $B=32$ to 512, whereas MediumCNN and ResNet-18 saturate at
+$B\approx128$ ($\thrgainMedium\times$ and $\thrgainRes\times$). This is direct evidence for the fixed per-step overhead
+identified in Sec.~\ref{sec:flops}: a larger batch amortises it. Energy per epoch falls accordingly (Fig.~\ref{fig:batch}c;
+MLP to \eratioMlp{} and ResNet-18 to \eratioRes{} of its $B=32$ value). For inference the effect is even larger:
+moving from single images to batches of 1024 reduces the GPU energy per image by $\infergainRes\times$ for ResNet-18
+(\inferoneRes{} to \infermaxRes\,mJ) and $\infergainMobile\times$ for MobileNetV2. One SmallCNN run at $B=512$
+diverged (NaN loss) under the scaled learning rate; its time and energy are kept, its accuracy is not interpreted.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig10_batch_sweep}
+\caption{Batch-size sweep at $n=50\,000$ (5 epochs, mean $\pm$ std over 3 seeds): (a) peak VRAM is linear in $B$
+with a slope close to the analytical activation term, (b) throughput saturates once the per-step overhead is
+amortised, (c) GPU energy per epoch.}
+\label{fig:batch}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Memory cost of one extra image: fitted slope $s$ of VRAM$(B)$ vs.\ the analytical term $2A$, throughput
+gain and energy-per-epoch ratio from $B=32$ to $B=512$}
+\label{tab:batch}
+\resizebox{\columnwidth}{!}{\input{tables/tab_ext_batch}}
+\end{table}
+
+\subsection{Extension II: time- and energy-to-accuracy}
+\label{sec:ext-acc}
+Final accuracy hides how quickly a model gets there. We retrained all models at $n=50$k ($B=128$, 15 epochs,
+3 seeds) and recorded the test accuracy after every epoch, excluding the evaluation from the time and energy counters.
+The final accuracies reproduce the main study within 0.3 points (ResNet-18 \curveaccRes\%, MediumCNN \curveaccMedium\%).
+Fig.~\ref{fig:eta} and Table~\ref{tab:eta} show the energy needed to reach a target accuracy. MediumCNN reaches 90\%
+after \epochtoatwoMedium{} epochs and \etoatwoMedium\,kJ; ResNet-18 needs \etoatwoRes\,kJ ($2.9\times$ more) and
+MobileNetV2 \etoatwoMobile\,kJ ($3.9\times$). For the 80\% target the ranking is the same (\etoazeroMedium,
+\etoazeroRes{} and \etoazeroMobile\,kJ). SmallCNN reaches 80\% only in its 14th epoch and the MLP never does.
+\emph{Energy-to-target} therefore ranks the networks differently from final accuracy: if 90\% is sufficient,
+MediumCNN is the cheapest choice by a wide margin, and ResNet-18 pays off only when its last $\approx$1.7 points are
+needed.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig11_energy_to_accuracy}
+\caption{Test accuracy against cumulative training GPU energy (mean over 3 seeds, one marker per epoch, evaluation
+excluded). Dotted lines mark the 80/85/90\% targets of Table~\ref{tab:eta}.}
+\label{fig:eta}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Energy (kJ) and time (s) to first reach a test-accuracy target (mean of 3 seeds; -- = not reached in 15 epochs)}
+\label{tab:eta}
+\input{tables/tab_ext_energy_to_acc}
+\end{table}
+
+\subsection{Extension III: CPU deployment with ONNX Runtime and INT8}
+\label{sec:ext-cpu}
+The CPU results of Table~\ref{tab:cpugpu} use PyTorch's eager execution. To see what a deployment runtime changes, the
+seed-0 models were exported to ONNX and run with ONNX Runtime~\cite{onnxruntime} on the same 14 CPU threads, in FP32
+and with INT8 static post-training quantisation~\cite{jacob2018quantization} (per-channel weights, 512 calibration
+images). Table~\ref{tab:cpu} and Fig.~\ref{fig:cpu} summarise the results. ONNX Runtime FP32 alone accelerates
+MobileNetV2 $\ortspeedMobile\times$ (batch-1 latency 60.5\,ms $\to$ 1.1\,ms), because its depthwise convolutions are
+served poorly by PyTorch's eager CPU path. INT8 is $2.7$--$17\times$ faster than PyTorch FP32 (ResNet-18:
+\ptmsRes{} $\to$ \intmsRes\,ms/img; MobileNetV2: \ptmsMobile{} $\to$ \intmsMobile\,ms/img), shrinks the model files about
+$4\times$ and changes accuracy by at most \intdropRes{} points. With a deployment runtime the conclusion about
+MobileNetV2 reverses: on the CPU, which is compute-bound rather than launch-bound, its INT8 version is $2.5\times$
+faster than INT8 ResNet-18, closer to what its FLOP count predicts and in line with its design goal of efficient
+mobile inference~\cite{sandler2018mobilenetv2}. For the tiny SmallCNN, INT8 is slower than FP32 because the
+quantise/dequantise overhead outweighs the cheap convolutions. An INT8 MediumCNN classifies an image in
+\intmsMedium\,ms on the CPU, which is faster than the GPU's batch-1 latency for any CNN in this study.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig12_cpu_deployment}
+\caption{CPU time per image ($B=250$, 14 threads) for PyTorch FP32, ONNX Runtime FP32 and ONNX Runtime INT8 (log scale).}
+\label{fig:cpu}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{CPU deployment of the seed-0 models: test accuracy, batched time per image ($B=250$), batch-1 latency and model file size}
+\label{tab:cpu}
+\resizebox{\columnwidth}{!}{\input{tables/tab_ext_cpu}}
+\end{table}
+
 \subsection{Threats to validity}
+\label{sec:threats}
 (i) All results come from one laptop GPU; absolute values will differ on other hardware, although the scaling
 exponents and memory model are hardware-independent. (ii) The CPU energy is a CodeCarbon estimate because RAPL is
 not exposed on Windows; GPU energy is a hardware measurement. (iii) A fixed budget of 15 epochs favours fast-converging
@@ -462,7 +579,13 @@ models; longer training would raise the accuracy of all CNNs (ResNet-18 typicall
 phases ($<2$\,s) are affected by the update period of the energy counter; for inference we therefore repeat passes
 for at least 3\,s. (v) All runs share one Python process, so the peak process RAM includes memory cached from
 earlier runs; its large standard deviation reflects run order rather than the model, and RAM should be read as an
-upper bound.
+upper bound. (vi) \emph{Measurement overhead.} The 50\,ms sampler and the CodeCarbon thread compete with the Python
+thread that launches GPU kernels. Comparing the instrumented batch-sweep runs at $B=128$ with the uninstrumented
+accuracy-curve runs of the same session, the overhead was below 1\% for ResNet-18, 3\% for MediumCNN, 11--12\% for
+the MLP and MobileNetV2 and 39\% for SmallCNN---largest for the launch-bound models. The main study, run three weeks
+earlier, was a further 8--42\% slower than the instrumented runs of the later session. Rankings between models were
+unchanged in every setting, but absolute times of launch-bound models should be read with this uncertainty, and the
+MobileNetV2/ResNet-18 time ratio ranges from 1.2 (uninstrumented) to 1.5 (main study).
 
 % ============================================================================
 \section{Conclusion and Future Work}
@@ -475,14 +598,20 @@ magnitude, so that MobileNetV2 is slower, more memory-hungry and more energy-hun
 FLOPs, and online latency tracks depth rather than FLOPs. Energy is not a fixed multiple of time: small models waste
 static power near idle, and average power drifts with run length, which makes energy scale slightly sub-linearly.
 Energy must therefore be measured, not inferred from time. On the accuracy--energy Pareto front, a VGG-style CNN
-offers \accMedium\% accuracy for one third of the energy of ResNet-18 (\accRes\%).
+offers \accMedium\% accuracy for one third of the energy of ResNet-18 (\accRes\%), and it reaches a 90\% target with
+$2.9\times$ less energy. The extension experiments confirm the mechanisms behind these findings: the memory cost of an
+extra image follows the activation term of the model ($r=\slopecorr$), larger batches amortise the per-step overhead,
+and the deployment runtime matters as much as the architecture---ONNX Runtime INT8 makes CPU inference
+$2.7$--$17\times$ faster at no measurable accuracy cost.
 
-Future work includes (i) repeating the protocol on a Linux workstation with RAPL to measure CPU energy directly,
-(ii) varying batch size and epochs to study the $B\cdot A$ memory term and time-to-accuracy, (iii) adding
-quantisation and pruning~\cite{iyer2026greenai}, and (iv) extending the analysis to Transformers.
+Future work includes (i) repeating the protocol on a Linux workstation with RAPL to measure CPU energy directly and
+on other GPUs, (ii) measuring with a lower-overhead hardware sampler to remove the observer effect of Sec.~\ref{sec:threats},
+(iii) adding pruning and quantisation-aware training~\cite{iyer2026greenai}, and (iv) extending the analysis to
+Transformers.
 
 \section*{Code and Data Availability}
-All source code, raw measurements (\texttt{raw\_runs.csv}) and analysis scripts are provided with this paper.
+All source code, raw measurements and analysis scripts are openly available at
+\url{https://github.com/istunbaransoftwareengineer/bym303-cifar10-complexity-analysis}.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

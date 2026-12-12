@@ -19,7 +19,9 @@ CLASSES = ["airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "hors
 def load_cifar10(root: str, device: str = "cuda"):
     tr = CIFAR10(root, train=True, download=True)
     te = CIFAR10(root, train=False, download=True)
-    to_t = lambda a: torch.from_numpy(a).permute(0, 3, 1, 2).contiguous()  # NHWC -> NCHW uint8
+    def to_t(a):  # NHWC -> NCHW uint8
+        return torch.from_numpy(a).permute(0, 3, 1, 2).contiguous()
+
     return {
         "x_train": to_t(tr.data).to(device),
         "y_train": torch.tensor(tr.targets, dtype=torch.long, device=device),

@@ -1,0 +1,12 @@
+# Extension experiments: batch-size sweep, inference batch sweep, accuracy curves (~1.5-2 h)
+models: [MLP, SmallCNN, MediumCNN, MobileNetV2, ResNet18]
+seeds: [0, 1, 2]
+lr: 0.1
+sweep_batches: [32, 64, 128, 256, 512]
+sweep_epochs: 5   # long enough (>= ~3 s per run) for the energy counter
+infer_batches: [1, 16, 64, 256, 1024]
+infer_min_seconds: 2.0
+curve_epochs: 15
+curve_batch: 128
+curve_save_seed: 0
+parts: [sweep, curves]

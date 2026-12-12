@@ -255,6 +255,27 @@ section { width: 1920px; height: 1080px; position: relative; overflow: hidden; m
 <div class="footer"><span>CodeCarbon GPU tahmini ile NVML donanım sayacı uyumu: 1,002</span><span>13</span></div>
 
 </section>
+<section id="x-batch">
+<p class="eyebrow">Ek deney 1 · Batch boyutu (H3’ün doğrudan testi)</p>
+<h2>Bir görüntü daha = teorideki kadar bellek</h2>
+<div class="fig"><img src="gorseller/fig10_batch_sweep.png" alt="Batch boyutu 32’den 512’ye: peak VRAM, throughput ve epoch başına enerji" style="width: 1240px; height: 410px;"></div>
+<div class="row" style="gap: 40px;">
+<div class="col"><p style="font-size: 28px;"><b>VRAM, B ile doğrusal</b> (R² ≥ 0,9998). Eğim, teorideki 2A terimiyle uyumlu: <span class="hl">r = 0,98</span>. MobileNetV2 B = 512’de 4,9 GB.</p></div>
+<div class="col"><p style="font-size: 28px;"><b>Büyük batch sabit maliyeti eritiyor:</b> MLP 15,8 kat hızlanıyor, ResNet-18 B ≈ 128’de doyuyor.</p></div>
+</div>
+<div class="footer"><span>n = 50.000, 5 epoch, 3 seed · Tablo: results/ext_batch_memory_fit.csv</span><span>14</span></div>
+</section>
+<section id="x-deploy" class="alt">
+<p class="eyebrow">Ek deney 2–3 · Hedefe enerji ve CPU dağıtımı</p>
+<h2>%90’a ulaşmak ve sahada çalıştırmak</h2>
+<div class="row" style="align-items: flex-start;">
+<div class="col" style="gap: 16px;"><div class="fig"><img src="gorseller/fig11_energy_to_accuracy.png" alt="Kümülatif enerjiye karşı test doğruluğu" style="width: 700px; height: 480px;"></div>
+<p style="font-size: 27px;">MediumCNN %90’a <b>3,9 kJ</b>, ResNet-18 <b>11,1 kJ</b> ile ulaşıyor: <span class="hl">2,9 kat fark</span>.</p></div>
+<div class="col" style="gap: 16px;"><div class="fig"><img src="gorseller/fig12_cpu_deployment.png" alt="CPU’da PyTorch, ONNX Runtime FP32 ve INT8 süreleri" style="width: 650px; height: 480px;"></div>
+<p style="font-size: 27px;">ONNX Runtime + INT8: CPU’da <b>2,7–17 kat</b> hızlı, model 4 kat küçük, doğruluk kaybı ≤ 0,1 puan.</p></div>
+</div>
+<div class="footer"><span>15 epoch, 3 seed · INT8: statik post-training quantization, 512 kalibrasyon görüntüsü</span><span>15</span></div>
+</section>
 <section id="conclusion" class="dark">
 <p class="eyebrow">Sonuç</p>
 <h2>Teori model içinde doğru, modeller arasında eksik</h2>
@@ -263,8 +284,8 @@ section { width: 1920px; height: 1080px; position: relative; overflow: hidden; m
 <div class="card anim" style="--i:1;"><h3>Teorinin göremediği</h3><p class="txt">Aritmetik yoğunluk, derinlik ve adım başına sabit maliyet: 6 kat az FLOP’lu MobileNetV2 daha yavaş, daha çok bellek ve enerji harcıyor.</p></div>
 <div class="card anim" style="--i:2;"><h3>Enerji ayrı bir boyut</h3><p class="txt">P<sub>ort</sub> modele ve koşu süresine göre değişiyor. Enerji süreden çıkarılamaz, ölçülmeli.</p></div>
 </div>
-<p style="font-size: 32px; color: var(--on-dark);">Öneri: MediumCNN, ResNet-18’in doğruluğunun %98’ini enerjisinin üçte biriyle veriyor. <span style="color: #F2A07B;">Gelecek çalışma:</span> Linux/RAPL ile CPU enerjisi, batch boyutu, quantization, Transformer modelleri.</p>
-<div class="footer"><span>BYM303 · CIFAR-10 Karmaşıklık Analizi</span><span>14</span></div>
+<p style="font-size: 32px; color: var(--on-dark);">Öneri: MediumCNN, ResNet-18’in doğruluğunun %98’ini enerjisinin üçte biriyle veriyor. <span style="color: #F2A07B;">Gelecek çalışma:</span> Linux/RAPL ile CPU enerjisi, farklı GPU’lar, pruning, Transformer modelleri.</p>
+<div class="footer"><span>BYM303 · CIFAR-10 Karmaşıklık Analizi</span><span>16</span></div>
 
 </section>
 <section id="team">
@@ -277,7 +298,7 @@ section { width: 1920px; height: 1080px; position: relative; overflow: hidden; m
 <div class="card"><h3>Süleyman Canberk Eğriboz</h3><p class="lbl">240609014</p><p class="txt">İstatistik, grafikler ve trade-off analizi (analyze.py)</p></div>
 </div>
 <p style="font-size: 28px;">Kod, ham veri (100 koşu) ve makale: proje klasörü · IEEE konferans formatı (AISCI 2027)</p>
-<div class="footer"><span>BYM303 Algoritma Analizi · 2026–2027 Güz</span><span>15</span></div>
+<div class="footer"><span>BYM303 Algoritma Analizi · 2026–2027 Güz</span><span>17</span></div>
 
 </section>
 

@@ -1,0 +1,64 @@
+[codecarbon INFO @ 22:15:18] offline tracker init
+[codecarbon WARNING @ 22:15:18] Multiple instances of codecarbon are allowed to run at the same time.
+C:\Users\baran\AppData\Local\Claude-Data\anthropicpbc.claude_fnn82j28hfe8t\scratch-workspaces\e990318b-1805-4c00-b478-d85b65c2cc6c\065ac6a9-19ab-4eb4-a509-2829fcdf664b\scratch-2026-11-23-d85e14\project\src\measure.py:186: FutureWarning: The save_to_* parameters are deprecated and will be removed in a future version. Use output_methods=[OutputMethod.CSV, ...] instead.
+  tracker = OfflineEmissionsTracker(
+Warm-up (cuDNN autotuning for every model x batch size) ...
+Batch sweep: 41 runs to do
+[sweep  1/41] SmallCNN     B= 512 seed=1 t/epoch=  0.58s E/epoch=     46J VRAM=   143MB |   0.1 min
+[sweep  2/41] MediumCNN    B=  32 seed=1 t/epoch=  7.93s E/epoch=    442J VRAM=    50MB |   0.8 min
+[sweep  3/41] MediumCNN    B=  64 seed=1 t/epoch=  4.95s E/epoch=    314J VRAM=    89MB |   1.2 min
+[sweep  4/41] MediumCNN    B= 128 seed=1 t/epoch=  3.70s E/epoch=    257J VRAM=   163MB |   1.8 min
+[sweep  5/41] MediumCNN    B= 256 seed=1 t/epoch=  3.78s E/epoch=    270J VRAM=   317MB |   2.2 min
+[sweep  6/41] MediumCNN    B= 512 seed=1 t/epoch=  3.86s E/epoch=    279J VRAM=   626MB |   2.5 min
+[sweep  7/41] MobileNetV2  B=  32 seed=1 t/epoch= 67.55s E/epoch=   1438J VRAM=   331MB |   8.4 min
+[sweep  8/41] MobileNetV2  B=  64 seed=1 t/epoch= 30.35s E/epoch=   1482J VRAM=   635MB |  11.0 min
+[sweep  9/41] MobileNetV2  B= 128 seed=1 t/epoch= 14.19s E/epoch=   1071J VRAM=  1244MB |  12.6 min
+[sweep 10/41] MobileNetV2  B= 256 seed=1 t/epoch= 13.59s E/epoch=   1017J VRAM=  2460MB |  13.8 min
+[sweep 11/41] MobileNetV2  B= 512 seed=1 t/epoch= 14.92s E/epoch=   1111J VRAM=  4900MB |  15.1 min
+[sweep 12/41] ResNet18     B=  32 seed=1 t/epoch= 21.59s E/epoch=   1405J VRAM=   188MB |  16.9 min
+[sweep 13/41] ResNet18     B=  64 seed=1 t/epoch= 13.48s E/epoch=    893J VRAM=   262MB |  18.1 min
+[sweep 14/41] ResNet18     B= 128 seed=1 t/epoch= 12.05s E/epoch=    802J VRAM=   410MB |  19.4 min
+[sweep 15/41] ResNet18     B= 256 seed=1 t/epoch= 11.92s E/epoch=    808J VRAM=   698MB |  20.4 min
+[sweep 16/41] ResNet18     B= 512 seed=1 t/epoch= 11.96s E/epoch=    813J VRAM=  1285MB |  21.5 min
+[sweep 17/41] MLP          B=  32 seed=2 t/epoch=  5.29s E/epoch=    120J VRAM=    44MB |  22.0 min
+[sweep 18/41] MLP          B=  64 seed=2 t/epoch=  2.18s E/epoch=     73J VRAM=    45MB |  22.2 min
+[sweep 19/41] MLP          B= 128 seed=2 t/epoch=  1.07s E/epoch=     45J VRAM=    46MB |  22.5 min
+[sweep 20/41] MLP          B= 256 seed=2 t/epoch=  0.72s E/epoch=     30J VRAM=    60MB |  22.6 min
+[sweep 21/41] MLP          B= 512 seed=2 t/epoch=  0.38s E/epoch=     19J VRAM=    90MB |  22.7 min
+[sweep 22/41] SmallCNN     B=  32 seed=2 t/epoch=  5.00s E/epoch=     95J VRAM=    14MB |  23.2 min
+[sweep 23/41] SmallCNN     B=  64 seed=2 t/epoch=  2.42s E/epoch=     58J VRAM=    22MB |  23.4 min
+[sweep 24/41] SmallCNN     B= 128 seed=2 t/epoch=  1.27s E/epoch=     61J VRAM=    39MB |  23.8 min
+[sweep 25/41] SmallCNN     B= 256 seed=2 t/epoch=  0.70s E/epoch=     43J VRAM=    75MB |  23.9 min
+[sweep 26/41] SmallCNN     B= 512 seed=2 t/epoch=  0.59s E/epoch=     41J VRAM=   143MB |  24.0 min
+[sweep 27/41] MediumCNN    B=  32 seed=2 t/epoch=  6.47s E/epoch=    395J VRAM=    50MB |  24.6 min
+[sweep 28/41] MediumCNN    B=  64 seed=2 t/epoch=  4.22s E/epoch=    296J VRAM=    89MB |  25.0 min
+[sweep 29/41] MediumCNN    B= 128 seed=2 t/epoch=  3.62s E/epoch=    256J VRAM=   163MB |  25.5 min
+[sweep 30/41] MediumCNN    B= 256 seed=2 t/epoch=  3.68s E/epoch=    269J VRAM=   317MB |  25.9 min
+[sweep 31/41] MediumCNN    B= 512 seed=2 t/epoch=  3.78s E/epoch=    280J VRAM=   626MB |  26.2 min
+[sweep 32/41] MobileNetV2  B=  32 seed=2 t/epoch= 39.91s E/epoch=   1504J VRAM=   331MB |  29.6 min
+[sweep 33/41] MobileNetV2  B=  64 seed=2 t/epoch= 19.49s E/epoch=   1350J VRAM=   635MB |  31.3 min
+[sweep 34/41] MobileNetV2  B= 128 seed=2 t/epoch= 13.53s E/epoch=    996J VRAM=  1244MB |  32.7 min
+[sweep 35/41] MobileNetV2  B= 256 seed=2 t/epoch= 13.54s E/epoch=   1012J VRAM=  2460MB |  33.9 min
+[sweep 36/41] MobileNetV2  B= 512 seed=2 t/epoch= 14.87s E/epoch=   1107J VRAM=  4900MB |  35.2 min
+[sweep 37/41] ResNet18     B=  32 seed=2 t/epoch= 21.19s E/epoch=   1374J VRAM=   188MB |  37.0 min
+[sweep 38/41] ResNet18     B=  64 seed=2 t/epoch= 13.70s E/epoch=    885J VRAM=   262MB |  38.2 min
+[sweep 39/41] ResNet18     B= 128 seed=2 t/epoch= 12.18s E/epoch=    800J VRAM=   410MB |  39.5 min
+[sweep 40/41] ResNet18     B= 256 seed=2 t/epoch= 12.00s E/epoch=    804J VRAM=   698MB |  40.6 min
+[sweep 41/41] ResNet18     B= 512 seed=2 t/epoch= 11.97s E/epoch=    815J VRAM=  1285MB |  41.6 min
+Accuracy curves: 15 runs to do
+[curve  1/15] MLP          seed=0 final acc=0.5938 T=  19.4s E=    804J |  42.0 min
+[curve  2/15] SmallCNN     seed=0 final acc=0.8076 T=  15.3s E=   1012J |  42.3 min
+[curve  3/15] MediumCNN    seed=0 final acc=0.9070 T=  58.9s E=   4372J |  43.4 min
+[curve  4/15] MobileNetV2  seed=0 final acc=0.9060 T= 221.4s E=  16386J |  47.4 min
+[curve  5/15] ResNet18     seed=0 final acc=0.9243 T= 183.3s E=  12978J |  50.7 min
+[curve  6/15] MLP          seed=1 final acc=0.5899 T=  22.7s E=    750J |  51.1 min
+[curve  7/15] SmallCNN     seed=1 final acc=0.8087 T=  20.8s E=   1178J |  51.6 min
+[curve  8/15] MediumCNN    seed=1 final acc=0.9087 T=  55.3s E=   4068J |  52.6 min
+[curve  9/15] MobileNetV2  seed=1 final acc=0.9042 T= 220.2s E=  16662J |  56.6 min
+[curve 10/15] ResNet18     seed=1 final acc=0.9216 T= 182.3s E=  12732J |  59.8 min
+[curve 11/15] MLP          seed=2 final acc=0.5947 T=  16.6s E=    984J |  60.2 min
+[curve 12/15] SmallCNN     seed=2 final acc=0.8087 T=  16.8s E=   1045J |  60.5 min
+[curve 13/15] MediumCNN    seed=2 final acc=0.9043 T=  55.1s E=   4017J |  61.6 min
+[curve 14/15] MobileNetV2  seed=2 final acc=0.9106 T= 208.0s E=  15675J |  65.3 min
+[curve 15/15] ResNet18     seed=2 final acc=0.9245 T= 184.1s E=  12695J |  68.6 min
+Done.

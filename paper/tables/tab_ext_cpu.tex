@@ -1,0 +1,25 @@
+\begin{tabular}{llcccc}
+\toprule
+Model & Runtime & Acc.\ (\%) & ms/img & Lat.\ (ms) & Size (MB) \\
+\midrule
+MLP & PyTorch FP32 & 59.36 & 0.033 & 0.61 & 14.5 \\
+ & ORT FP32 & 59.36 & 0.024 & 0.18 & 14.5 \\
+ & ORT INT8 & 59.38 & 0.011 & 0.11 & 3.7 \\
+\addlinespace[2pt]
+SmallCNN & PyTorch FP32 & 80.72 & 0.128 & 0.63 & 2.1 \\
+ & ORT FP32 & 80.72 & 0.037 & 0.11 & 2.1 \\
+ & ORT INT8 & 80.79 & 0.047 & 0.09 & 0.5 \\
+\addlinespace[2pt]
+MediumCNN & PyTorch FP32 & 90.68 & 1.232 & 3.85 & 4.4 \\
+ & ORT FP32 & 90.68 & 1.189 & 7.81 & 4.4 \\
+ & ORT INT8 & 90.66 & 0.208 & 0.38 & 1.1 \\
+\addlinespace[2pt]
+MobileNetV2 & PyTorch FP32 & 90.55 & 6.506 & 60.48 & 9.0 \\
+ & ORT FP32 & 90.55 & 1.183 & 1.11 & 8.7 \\
+ & ORT INT8 & 90.55 & 0.374 & 1.01 & 2.5 \\
+\addlinespace[2pt]
+ResNet18 & PyTorch FP32 & 92.43 & 4.010 & 12.36 & 42.7 \\
+ & ORT FP32 & 92.43 & 2.107 & 4.31 & 42.6 \\
+ & ORT INT8 & 92.34 & 0.949 & 2.67 & 10.8 \\
+\bottomrule
+\end{tabular}
