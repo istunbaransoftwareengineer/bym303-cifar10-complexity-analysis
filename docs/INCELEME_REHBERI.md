@@ -51,6 +51,8 @@ project/
 ├── pyproject.toml             pytest ve ruff (kod stili) ayarları
 ├── .github/workflows/tests.yml  Her push'ta testleri otomatik çalıştıran GitHub Actions
 ├── configs/                   Deney ayarları (main.yaml, quick.yaml, extensions.yaml)
+├── site/                      İnteraktif sonuç sitesi (GitHub Pages'te yayınlanır)
+├── Dockerfile                Her bilgisayarda aynı ortam (PyTorch 2.6 + CUDA 12.4)
 ├── docs/INCELEME_REHBERI.md   Bu dosya
 ├── tests/                     pytest birim testleri (GPU ve veri seti gerekmez)
 ├── src/
@@ -64,6 +66,7 @@ project/
 │   ├── run_extensions.py      EK DENEYLER: batch taraması, inference batch, doğruluk eğrileri
 │   ├── cpu_deploy_bench.py    EK DENEY: CPU'da PyTorch vs ONNX Runtime vs INT8
 │   ├── analyze_extensions.py  Ek deneylerin grafik/tablo/sayıları
+│   ├── build_site.py          Sonuç sitesinin veri dosyasını (site/data.js) üretir
 │   └── bench_precision_layout.py   fp16/bf16 ve bellek düzeni hız testi
 ├── results/
 │   ├── raw_runs.csv           ⭐ HAM VERİ: her satır bir eğitim (100 satır)

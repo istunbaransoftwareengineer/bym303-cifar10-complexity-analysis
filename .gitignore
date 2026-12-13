@@ -15,3 +15,4 @@ checkpoints/
 .ruff_cache/
 # LaTeX build output (the tracked report is "paper/BYM 303 Proje Raporu.pdf")
 paper/main.pdf
+.claude/

@@ -4,11 +4,14 @@
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 ![PyTorch 2.6](https://img.shields.io/badge/PyTorch-2.6-ee4c2c)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Live results](https://img.shields.io/badge/live-interactive%20results-2a78d6)](https://istunbaransoftwareengineer.github.io/bym303-cifar10-complexity-analysis/)
 
 **An empirical algorithm-analysis study:** five image classifiers are trained from scratch
 on CIFAR-10 under one controlled protocol, and every run is measured in four dimensions —
 **time, memory, energy and accuracy** — separately for training and inference. The
 measurements are then confronted with the analytical complexity of each network.
+
+🔎 **Interactive results:** [istunbaransoftwareengineer.github.io/bym303-cifar10-complexity-analysis](https://istunbaransoftwareengineer.github.io/bym303-cifar10-complexity-analysis/) — filter models, switch metrics, hover for exact values
 
 📄 **Paper:** [`paper/BYM 303 Proje Raporu.pdf`](paper/BYM%20303%20Proje%20Raporu.pdf) (IEEE conference format, 10 pages) ·
 🎞️ **Slides:** [`sunum/`](sunum/) · 📊 **Raw data:** [`results/raw_runs.csv`](results/raw_runs.csv)
@@ -105,12 +108,31 @@ python -m venv .venv
 CIFAR-10 (170 MB) is downloaded automatically on the first run. The drivers are resumable: if a run is
 interrupted, start it again and it continues where it stopped. Keep a laptop on mains power while measuring.
 
+### With Docker
+
+The image contains PyTorch 2.6 + CUDA 12.4 and every measurement tool, so the study runs the same way on any machine:
+
+```bash
+docker build -t bym303-dl-cost .
+docker run --rm bym303-dl-cost pytest -q                                   # unit tests (CPU is enough)
+docker run --rm --gpus all -v "$PWD/results:/workspace/results" bym303-dl-cost \
+       python src/run_experiments.py --config configs/main.yaml               # full study on an NVIDIA GPU
+```
+
+GPU access inside the container needs the NVIDIA Container Toolkit (Linux) or Docker Desktop with WSL 2 (Windows).
+Absolute timings and energy depend on the hardware; the protocol, scaling exponents and memory model do not.
+
+### Tests and the results site
+
 Unit tests (no GPU or dataset needed) run on every push via GitHub Actions:
 
 ```powershell
 pip install -r requirements-dev.txt
 pytest -q
 ```
+
+The interactive results page is generated from `results/` by `src/build_site.py` and published to GitHub Pages
+by the `pages` workflow. To view it locally: `python src/build_site.py`, then open `site/index.html`.
 
 ## Repository layout
 
@@ -126,8 +148,11 @@ src/
   run_extensions.py         batch-size sweep, inference batch sweep, accuracy curves
   cpu_deploy_bench.py       CPU deployment: PyTorch vs ONNX Runtime FP32 vs INT8
   analyze_extensions.py     figures, tables and numbers of the extension experiments
+  build_site.py             data file of the interactive results site
   bench_precision_layout.py fp16 vs bf16, NCHW vs channels-last micro-benchmark
 configs/                    YAML configurations
+site/                       interactive results page (GitHub Pages)
+Dockerfile                  reproducible environment (PyTorch 2.6 + CUDA 12.4)
 tests/                      pytest unit tests (cost model, data, measurement, statistics)
 results/                    raw measurements, summaries, scaling exponents, system info
 figures/                    all figures (PNG and PDF)

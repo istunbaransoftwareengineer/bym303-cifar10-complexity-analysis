@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Learning Cost Atlas</title>
+<meta name="description" content="Interactive results: time, memory, energy and accuracy of five deep learning models on CIFAR-10 (100 measured training runs).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232a78d6'/%3E%3Cpath d='M3 12l3-4 3 2 4-6' stroke='white' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js"></script>
+<script src="data.js"></script>
+</head>
+<body>
+<div class="theme-toggle"><button id="theme" type="button" aria-label="Toggle colour theme">◐ Theme</button></div>
+
+<header class="top wrap">
+  <p class="eyebrow">Empirical algorithm analysis · CIFAR-10 · 100 measured training runs</p>
+  <h1>Time, memory, energy and accuracy of five deep learning models</h1>
+  <p class="lede">An MLP, two CNNs, MobileNetV2 and ResNet-18 trained under one controlled protocol on a laptop GPU.
+    Every run was measured for wall-clock time, peak RAM/VRAM, hardware-counter GPU energy, CodeCarbon CPU/GPU/RAM energy
+    and CO₂, and accuracy — then compared with each network's analytical cost.</p>
+  <p class="authors">Baran Kemal Kılıç · İrem Serra Onmaz · Nihat Güney · Süleyman Canberk Eğriboz —
+    BYM303 Algorithm Analysis, Department of Software Engineering, Istanbul Health and Technology University</p>
+  <div class="links" id="links"></div>
+</header>
+
+<div class="wrap"><div class="tiles" id="tiles"></div></div>
+
+<nav class="filters" aria-label="Model filter">
+  <div class="wrap row"><span class="label">Models</span><span id="chips" class="row"></span></div>
+</nav>
+
+<main class="wrap">
+  <section class="block" id="scaling">
+    <h2>Scaling with the training-set size</h2>
+    <p class="sub">Theory predicts training work 3·F·n·E, i.e. Θ(n). On log–log axes a slope of 1 means linear growth.
+      Error bars are ± one standard deviation over 5 seeds.</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="controls"><div class="seg" id="scaling-metric"></div></div>
+        <figure class="chart" id="chart-scaling" aria-label="Metric against training-set size for each model"></figure>
+      </div>
+      <div class="card">
+        <p class="note"><b>Fitted exponent b in T = c·nᵇ</b> (training time, 20 runs per model, 95% CI)</p>
+        <div class="table-scroll"><table id="table-exp"></table></div>
+        <p class="note">All confidence intervals contain 1: time is linear in <i>n</i>. Peak VRAM does not depend on <i>n</i> at all.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="tradeoff">
+    <h2>Accuracy against cost</h2>
+    <p class="sub">Each point is one model trained on all 50 000 images (mean of 5 seeds). The dashed line joins the
+      Pareto-optimal models: no other model is both cheaper and more accurate. Marker area grows with the parameter count.</p>
+    <div class="card">
+      <div class="controls"><div class="seg" id="tradeoff-x"></div></div>
+      <figure class="chart" id="chart-tradeoff" aria-label="Accuracy against the selected cost"></figure>
+      <p class="note" id="note-tradeoff"></p>
+    </div>
+  </section>
+
+  <section class="block" id="batch">
+    <h2>Batch size: testing the memory model directly</h2>
+    <p class="sub">Peak training memory should be M ≈ 12·P + 2·B·A bytes, so VRAM must grow linearly with the batch size B
+      with a slope equal to the activation memory of one image. Larger batches also amortise the fixed per-step overhead.</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="controls"><div class="seg" id="batch-metric"></div></div>
+        <figure class="chart" id="chart-batch" aria-label="Metric against batch size"></figure>
+      </div>
+      <div class="card">
+        <p class="note"><b>Memory of one extra image</b>: measured slope vs. analytical 2A (MB per image)</p>
+        <div class="table-scroll"><table id="table-slope"></table></div>
+        <p class="note" id="note-slope"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="curves">
+    <h2>Energy to reach a target accuracy</h2>
+    <p class="sub">Test accuracy after every epoch against the cumulative training energy (evaluation excluded, mean of 3 seeds).
+      Dotted lines mark 80, 85 and 90 %.</p>
+    <div class="card">
+      <div class="controls"><div class="seg" id="curves-x"></div></div>
+      <figure class="chart" id="chart-curves" aria-label="Test accuracy against cumulative training energy"></figure>
+      <p class="note" id="note-curves"></p>
+    </div>
+  </section>
+
+  <section class="block" id="deploy">
+    <h2>Deployment on the CPU</h2>
+    <p class="sub">The trained models exported to ONNX and run with ONNX Runtime in FP32 and with INT8 static post-training
+      quantisation, against PyTorch eager FP32 (14 CPU threads).</p>
+    <div class="card">
+      <div class="controls"><div class="seg" id="cpu-metric"></div></div>
+      <figure class="chart" id="chart-cpu" aria-label="CPU cost per runtime for each model"></figure>
+      <p class="note" id="note-cpu"></p>
+    </div>
+  </section>
+
+  <section class="block" id="table">
+    <h2>All results at n = 50 000</h2>
+    <p class="sub">Mean over 5 seeds. Click a column header to sort.</p>
+    <div class="card table-scroll"><table id="table-main"></table></div>
+  </section>
+
+  <section class="block" id="method">
+    <h2>How it was measured</h2>
+    <p class="sub">Time with <code>cuda.synchronize()</code> around each phase; peak RAM by 50 ms psutil sampling; peak VRAM
+      from the PyTorch allocator; GPU energy from the NVML hardware energy counter; CPU/RAM energy and CO₂ from CodeCarbon
+      (Turkish grid). The data set stays resident on the GPU so that data loading does not pollute the measurement, model
+      order is shuffled to spread thermal drift, and an unrecorded warm-up run absorbs CUDA/cuDNN start-up.</p>
+    <p class="sub" id="env"></p>
+    <pre id="cite"></pre>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Every number on this page is generated from the raw measurement files by <code>src/build_site.py</code>.
+    Charts: Observable Plot. Code and data: MIT License.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
